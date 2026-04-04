@@ -18,10 +18,68 @@
   }
   
   .btn-secondary {
-    @apply bg-secondary text-primary rounded-xl px-6 py-3 font-medium transition-all hover:bg-opacity-80 active:scale-95;
+    @apply bg-secondary text-primary font-bold py-2 px-6 rounded-full hover:bg-opacity-80 transition hover:shadow-md;
   }
-
+  
   .input-field {
-    @apply w-full rounded-xl border-gray-200 bg-white/50 px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all;
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 bg-white/50 focus:outline-none focus:ring-2 focus:ring-primary/50 transition;
   }
+}
+
+/* Custom Scrollbar matching the theme */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #FAFAFA; 
+}
+::-webkit-scrollbar-thumb {
+  background: #D1FAE5; 
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #047857; 
+}
+
+/* Custom select dropdown defaults */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23047857%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem top 50%;
+  background-position: right 1rem top 50%;
+  background-size: 0.65rem auto;
+}
+
+/* Dual Range Slider Styling */
+.dual-range input[type="range"] {
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+.dual-range input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #047857;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 30;
+}
+.dual-range input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #047857;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 30;
 }

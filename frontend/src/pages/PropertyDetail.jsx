@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
+import { FaMapMarkerAlt } from 'react-icons/fa';
 
 const PropertyDetail = () => {
   const { id } = useParams();
@@ -61,7 +62,7 @@ const PropertyDetail = () => {
         <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-800">{property.title}</h1>
-            <p className="text-gray-500 mt-2 text-lg">📍 {locationText} (Exact location hidden for privacy)</p>
+            <p className="text-gray-500 mt-2 text-lg flex items-center"><FaMapMarkerAlt className="mr-2 text-primary" /> {locationText} (Exact location hidden for privacy)</p>
           </div>
           <div className="bg-primary/10 p-4 rounded-xl text-center">
             <p className="text-primary font-bold text-2xl">₹{property.rent} <span className="text-sm font-normal">/ month</span></p>

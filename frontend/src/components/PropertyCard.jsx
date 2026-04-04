@@ -12,7 +12,12 @@ const PropertyCard = ({ property, onClick }) => {
     : 'Dehradun region';
 
   return (
-    <div className="glass-card overflow-hidden hover:scale-[1.02] transition-transform cursor-pointer" onClick={() => onClick(property._id)}>
+    <div className="glass-card overflow-hidden hover:scale-[1.02] transition-transform cursor-pointer relative" onClick={() => onClick(property._id)}>
+      {property.isPromoted && (
+        <div className="absolute top-4 left-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg z-10">
+          Featured
+        </div>
+      )}
       <img src={imageUrl} alt={property.title} className="w-full h-48 object-cover" />
       <div className="p-5">
         <div className="flex justify-between items-start mb-2">

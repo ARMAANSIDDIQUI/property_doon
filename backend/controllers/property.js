@@ -30,8 +30,18 @@ export const getProperties = async (req, res) => {
       };
     }
 
-    const properties = await Property.find(query).select('-location_hidden').sort({ createdAt: -1 });
-    res.json(properties);
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Number(req.query.limit) || 9;
+    const skip = limit * (page - 1);
+
+    const count = await Property.countDocuments(query);
+    const properties = await Property.find(query)
+      .select('-location_hidden')
+      .sort({ isPromoted: -1, createdAt: -1 }) // Promoted/Advertised listings First!
+      .skip(skip)
+      .limit(limit);
+
+    res.json({ properties, page, pages: Math.ceil(count / limit), total: count });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

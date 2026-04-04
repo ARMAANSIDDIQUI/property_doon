@@ -8,6 +8,8 @@ import propertyRoutes from './routes/property.js';
 import leadRoutes from './routes/lead.js';
 import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
+import contactRoutes from './routes/contact.js';
+import configRoutes from './routes/systemConfig.js';
 
 dotenv.config();
 
@@ -24,6 +26,8 @@ app.use('/api/properties', propertyRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/contact', contactRoutes);
+app.use('/api/config', configRoutes);
 
 app.get('/*', (req, res) => {
     res.send('API is running');

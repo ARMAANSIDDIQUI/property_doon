@@ -19,6 +19,9 @@ const propertySlice = createSlice({
   name: 'properties',
   initialState: {
     list: [],
+    page: 1,
+    pages: 1,
+    total: 0,
     loading: false,
     error: null,
   },
@@ -30,7 +33,10 @@ const propertySlice = createSlice({
       })
       .addCase(fetchProperties.fulfilled, (state, action) => {
         state.loading = false;
-        state.list = action.payload;
+        state.list = action.payload.properties || action.payload; // Handle both paginated and non-paginated data (fallback)
+        state.page = action.payload.page || 1;
+        state.pages = action.payload.pages || 1;
+        state.total = action.payload.total || 0;
       })
       .addCase(fetchProperties.rejected, (state, action) => {
         state.loading = false;
