@@ -14,11 +14,11 @@
   }
   
   .btn-primary {
-    @apply bg-primary text-white rounded-xl px-6 py-3 font-medium transition-all hover:bg-opacity-90 active:scale-95 shadow-sm;
+    @apply bg-gradient-to-tr from-primary to-emerald-500 text-white rounded-xl px-6 py-3 font-bold transition-all hover:scale-[1.02] active:scale-95 shadow-[0_8px_20px_rgba(4,120,87,0.3)] hover:shadow-[0_12px_25px_rgba(4,120,87,0.4)];
   }
   
   .btn-secondary {
-    @apply bg-secondary text-primary font-bold py-2 px-6 rounded-full hover:bg-opacity-80 transition hover:shadow-md;
+    @apply bg-white/80 backdrop-blur-md border border-gray-100 text-gray-800 font-bold py-3 px-6 rounded-xl hover:bg-white transition-all shadow-[0_4px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)];
   }
   
   .input-field {

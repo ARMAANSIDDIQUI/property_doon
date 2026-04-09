@@ -23,10 +23,14 @@ export const getProperties = async (req, res) => {
       query.features = { $all: featureArray };
     }
     
-    // Filter by college distance
-    if (college && maxDistance) {
+    // Filter by college
+    if (college) {
+      // If maxDistance is not provided, default to a high threshold like 50km
       query.collegeDistances = {
-        $elemMatch: { college: { $regex: new RegExp(college, 'i') }, distance: { $lte: Number(maxDistance) } }
+        $elemMatch: { 
+          college: { $regex: new RegExp(college, 'i') }, 
+          distance: { $lte: Number(maxDistance || 50) } 
+        }
       };
     }
 

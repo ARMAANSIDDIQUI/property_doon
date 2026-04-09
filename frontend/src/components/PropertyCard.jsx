@@ -26,7 +26,7 @@ const PropertyCard = ({ property, onClick }) => {
             ₹{property.rent}/mo
           </span>
         </div>
-        <p className="text-gray-500 text-sm mb-3">📍 {distanceInfo}</p>
+        <p className="text-gray-500 text-sm mb-3">{distanceInfo}</p>
         
         <div className="flex gap-2 flex-wrap mb-4">
           <span className="bg-gray-100 text-xs px-2 py-1 rounded-md">{property.category}</span>

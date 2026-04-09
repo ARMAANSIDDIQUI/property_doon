@@ -5,7 +5,7 @@ import CustomSelect from './CustomSelect';
 const FilterBar = ({ filters, setFilters }) => {
   const [isPriceModalOpen, setIsPriceModalOpen] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: filters.minRent || '', max: filters.maxRent || '' });
-  const [config, setConfig] = useState({ categories: [], sharingTypes: [], furnishings: [] });
+  const [config, setConfig] = useState({ categories: [], sharingTypes: [], furnishings: [], colleges: [] });
 
   useEffect(() => {
     // Fetch Dynamic Admin Filters
@@ -27,13 +27,12 @@ const FilterBar = ({ filters, setFilters }) => {
   return (
     <>
       <div className="glass-card p-4 md:p-6 mb-8 flex flex-col md:flex-row gap-4 sticky top-4 z-50">
-        <input 
-          type="text" 
+        <CustomSelect 
           name="college" 
-          placeholder="Enter College (e.g. UPES)" 
-          className="input-field flex-1"
-          value={filters.college || ''}
+          placeholder="Any College" 
+          value={filters.college || ''} 
           onChange={handleChange}
+          options={config.colleges}
         />
         <CustomSelect 
           name="category" 
