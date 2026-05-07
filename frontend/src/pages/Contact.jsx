@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
+import toast from 'react-hot-toast';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus('Sending...');
+    const loadingToast = toast.loading('Sending message...');
     try {
-      await axios.post('http://localhost:5000/api/contact', formData);
-      setStatus('Message sent successfully! We will get back to you soon.');
+      await api.post('/contact', formData);
+      toast.success('Message sent successfully! We will get back to you soon.', { id: loadingToast });
       setFormData({ name: '', email: '', message: '' });
     } catch (error) {
-      setStatus(error.response?.data?.message || 'Failed to send message.');
+      toast.error(error.response?.data?.message || 'Failed to send message.', { id: loadingToast });
     }
   };
 

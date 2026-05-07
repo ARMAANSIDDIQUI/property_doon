@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { UPLOAD_URL } from '../utils/api';
 import { useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
 
 const AdminDashboard = () => {
   const { userInfo } = useSelector(state => state.auth);
@@ -18,19 +18,14 @@ const AdminDashboard = () => {
     furnishing: 'semi-furnished', college: '', distance: '' 
   });
 
-  const axiosConfig = {
-    headers: { Authorization: `Bearer ${userInfo?.token}` },
-    withCredentials: true
-  };
-
   useEffect(() => {
     // Fetch system configurations
-    axios.get('http://localhost:5000/api/config')
+    api.get('/config')
       .then(res => setConfig(res.data))
       .catch(err => console.error(err));
 
     // Fetch hero config
-    axios.get('http://localhost:5000/api/hero')
+    api.get('/hero')
       .then(res => setHeroConfig(res.data))
       .catch(err => console.error(err));
 
@@ -40,63 +35,80 @@ const AdminDashboard = () => {
   const fetchDashboardData = async () => {
     try {
       const [leadsRes, pendingRes, catalogRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/admin/leads', axiosConfig),
-        axios.get('http://localhost:5000/api/admin/properties/pending', axiosConfig),
-        axios.get('http://localhost:5000/api/properties', axiosConfig)
+        api.get('/admin/leads'),
+        api.get('/admin/properties/pending'),
+        api.get('/properties')
       ]);
       setLeads(leadsRes.data);
       setPendingProperties(pendingRes.data);
       setCatalog(catalogRes.data.properties);
     } catch (error) {
-      console.error("Failed to fetch dashboard data", error);
+      toast.error("Failed to fetch dashboard data");
     }
   };
 
   const updateLeadStatus = async (id, status) => {
+    const loadingToast = toast.loading(`Updating lead status...`);
     try {
-      await axios.patch(`http://localhost:5000/api/admin/lead/${id}/status`, { status }, axiosConfig);
-      alert(`Lead ${status}`);
+      await api.patch(`/admin/lead/${id}/status`, { status });
+      toast.success(`Lead ${status}`, { id: loadingToast });
       fetchDashboardData();
     } catch (error) {
-      alert("Failed to update lead status");
+      toast.error("Failed to update lead status", { id: loadingToast });
     }
   };
 
   const updatePropertyStatus = async (id, status) => {
+    const loadingToast = toast.loading(`Updating property status...`);
     try {
-      await axios.patch(`http://localhost:5000/api/admin/property/${id}/status`, { status }, axiosConfig);
-      alert(`Property ${status}`);
+      await api.patch(`/admin/property/${id}/status`, { status });
+      toast.success(`Property ${status}`, { id: loadingToast });
       fetchDashboardData();
     } catch (error) {
-      alert("Failed to update property status");
+      toast.error("Failed to update property status", { id: loadingToast });
     }
   };
 
   const handleUpdateProperty = async (e) => {
     e.preventDefault();
+    const loadingToast = toast.loading("Updating property...");
     try {
-      await axios.put(`http://localhost:5000/api/admin/property/${editingProperty._id}`, editingProperty, axiosConfig);
-      alert("Property updated!");
+      await api.put(`/admin/property/${editingProperty._id}`, editingProperty);
+      toast.success("Property updated!", { id: loadingToast });
       setEditingProperty(null);
       fetchDashboardData();
     } catch (error) {
-      alert("Failed to update property");
+      toast.error("Failed to update property", { id: loadingToast });
     }
   };
 
   const handleCreateProperty = async (e) => {
     e.preventDefault();
+    const loadingToast = toast.loading("Publishing property...");
     try {
       const propertyData = {
         ...newProperty,
         collegeDistances: newProperty.college ? [{ college: newProperty.college, distance: Number(newProperty.distance) }] : []
       };
-      await axios.post('http://localhost:5000/api/admin/property', propertyData, axiosConfig);
-      alert("Property published successfully!");
+      await api.post('/admin/property', propertyData);
+      toast.success("Property published successfully!", { id: loadingToast });
       setShowAddProperty(false);
       fetchDashboardData();
     } catch (error) {
-      alert("Failed to publish property");
+      toast.error("Failed to publish property", { id: loadingToast });
+    }
+  };
+
+  const handleHeroFileUpload = async (index, file) => {
+    const loadingToast = toast.loading("Uploading image...");
+    const formData = new FormData();
+    formData.append('image', file);
+    try {
+      const { data } = await api.post('/upload', formData);
+      handleHeroUpdate(index, 'imageUrl', data.url);
+      toast.success("Image uploaded!", { id: loadingToast });
+    } catch (error) {
+      toast.error("Failed to upload image", { id: loadingToast });
     }
   };
 
@@ -108,12 +120,12 @@ const AdminDashboard = () => {
   };
 
   const saveHeroConfig = async () => {
+    const loadingToast = toast.loading("Saving hero config...");
     try {
-      await axios.put('http://localhost:5000/api/hero', { images: heroConfig.images }, axiosConfig);
-      alert('Hero config updated successfully!');
+      await api.put('/hero', { images: heroConfig.images });
+      toast.success('Hero config updated successfully!', { id: loadingToast });
     } catch (error) {
-      console.error(error);
-      alert('Failed to update hero config');
+      toast.error('Failed to update hero config', { id: loadingToast });
     }
   };
 
@@ -296,19 +308,47 @@ const AdminDashboard = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {heroConfig.images.map((img, i) => (
-              <div key={i} className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
-                <h3 className="font-bold text-gray-900 mb-4">{i === 0 ? 'Primary Image' : 'Secondary Image'}</h3>
-                <label className="block mb-3">
-                  <span className="text-xs font-bold text-gray-500 mb-1 block">Image URL</span>
-                  <input type="text" className="input-field w-full text-sm" value={img.imageUrl || ''} onChange={(e) => handleHeroUpdate(i, 'imageUrl', e.target.value)} />
-                </label>
-                <label className="block">
-                  <span className="text-xs font-bold text-gray-500 mb-1 block">Main Title</span>
-                  <input type="text" className="input-field w-full text-sm" value={img.title || ''} onChange={(e) => handleHeroUpdate(i, 'title', e.target.value)} />
-                </label>
-              </div>
-            ))}
+             {heroConfig.images.map((img, i) => (
+               <div key={i} className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
+                 <h3 className="font-bold text-gray-900 mb-4">{i === 0 ? 'Primary Image' : 'Secondary Image'}</h3>
+                 
+                 <div className="mb-4 aspect-video rounded-xl overflow-hidden bg-gray-200 border border-gray-200">
+                    <img 
+                      src={img.imageUrl?.startsWith('http') ? img.imageUrl : `${UPLOAD_URL}/${img.imageUrl}`} 
+                      alt="Preview" 
+                      className="w-full h-full object-cover"
+                    />
+                 </div>
+
+                 <label className="block mb-3">
+                   <span className="text-xs font-bold text-gray-500 mb-1 block">Update Image</span>
+                   <input 
+                     type="file" 
+                     className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                     onChange={(e) => handleHeroFileUpload(i, e.target.files[0])}
+                   />
+                 </label>
+
+                 <label className="block mb-3">
+                   <span className="text-xs font-bold text-gray-500 mb-1 block">Main Title</span>
+                   <input type="text" className="input-field w-full text-sm" value={img.title || ''} onChange={(e) => handleHeroUpdate(i, 'title', e.target.value)} placeholder="e.g. Premium Collection" />
+                 </label>
+                 <label className="block mb-3">
+                   <span className="text-xs font-bold text-gray-500 mb-1 block">Subtitle / Region</span>
+                   <input type="text" className="input-field w-full text-sm" value={img.subtitle || ''} onChange={(e) => handleHeroUpdate(i, 'subtitle', e.target.value)} placeholder="e.g. Graphic Era Region" />
+                 </label>
+                 <div className="grid grid-cols-2 gap-4">
+                    <label className="block">
+                      <span className="text-xs font-bold text-gray-500 mb-1 block">Badge Text</span>
+                      <input type="text" className="input-field w-full text-sm" value={img.badgeText || ''} onChange={(e) => handleHeroUpdate(i, 'badgeText', e.target.value)} placeholder="e.g. Available" />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs font-bold text-gray-500 mb-1 block">Target Link</span>
+                      <input type="text" className="input-field w-full text-sm" value={img.link || ''} onChange={(e) => handleHeroUpdate(i, 'link', e.target.value)} placeholder="/properties?college=UPES" />
+                    </label>
+                 </div>
+               </div>
+             ))}
           </div>
         </div>
       )}

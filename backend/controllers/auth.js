@@ -42,15 +42,25 @@ export const googleAuth = async (req, res) => {
       audience: process.env.GOOGLE_CLIENT_ID
     });
     
-    const { name, email } = ticket.getPayload();
+    const { name, email, picture } = ticket.getPayload();
     let user = await User.findOne({ email });
     
     if (!user) {
-      user = await User.create({ name, email, role: 'student' });
+      user = await User.create({ name, email, profilePic: picture, role: 'student' });
+    } else if (!user.profilePic) {
+      // Update profile pic if missing
+      user.profilePic = picture;
+      await user.save();
     }
 
     generateToken(res, user._id, user.role);
-    res.status(200).json({ _id: user._id, name: user.name, email: user.email, role: user.role });
+    res.status(200).json({ 
+      _id: user._id, 
+      name: user.name, 
+      email: user.email, 
+      role: user.role,
+      profilePic: user.profilePic 
+    });
   } catch (error) {
     res.status(500).json({ message: 'Google Auth Failed' });
   }

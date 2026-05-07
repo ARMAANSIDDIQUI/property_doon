@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { UPLOAD_URL } from '../utils/api';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import PropertyCard from '../components/PropertyCard';
 
@@ -11,12 +11,12 @@ const Home = () => {
 
   useEffect(() => {
     // Fetch a few default properties for the carousel
-    axios.get('http://localhost:5000/api/properties?limit=6')
+    api.get('/properties?limit=6')
       .then(res => setFeaturedProperties(res.data.properties || []))
       .catch(err => console.error(err));
 
     // Fetch dynamic hero images
-    axios.get('http://localhost:5000/api/hero')
+    api.get('/hero')
       .then(res => setHeroConfig(res.data))
       .catch(err => console.error('Error fetching hero content:', err));
   }, []);
@@ -25,9 +25,19 @@ const Home = () => {
     navigate(`/property/${id}`);
   };
 
-  // Safe fallback
-  const primaryImage = heroConfig?.images?.[0] || { imageUrl: '/images/modern_hostel_room.png', title: 'Modern Room' };
-  const secondaryImage = heroConfig?.images?.[1] || { imageUrl: '/images/premium_student_villa.png', title: 'Graphic Era Region', subtitle: 'Premium Collection', badgeText: 'Available' };
+  // Safe fallbacks with locally generated premium assets
+  const fallbacks = [
+    { imageUrl: '/images/hero_1.png', title: 'Premium Collection' },
+    { imageUrl: '/images/hero_2.png', title: 'Graphic Era Region', subtitle: 'Premium Collection', badgeText: 'Available', link: '/properties' }
+  ];
+
+  const primaryImage = heroConfig?.images?.[0]?.imageUrl 
+    ? { ...heroConfig.images[0], imageUrl: heroConfig.images[0].imageUrl.startsWith('http') ? heroConfig.images[0].imageUrl : `${UPLOAD_URL}/${heroConfig.images[0].imageUrl}` }
+    : fallbacks[0];
+
+  const secondaryImage = heroConfig?.images?.[1]?.imageUrl
+    ? { ...heroConfig.images[1], imageUrl: heroConfig.images[1].imageUrl.startsWith('http') ? heroConfig.images[1].imageUrl : `${UPLOAD_URL}/${heroConfig.images[1].imageUrl}` }
+    : fallbacks[1];
 
   return (
     <div className="relative flex flex-col justify-center">
@@ -67,10 +77,27 @@ const Home = () => {
           {/* Asymmetrical Floating Image Composition */}
           <div className="flex-1 relative w-full aspect-square max-w-xl mt-12 lg:mt-0 xl:-mr-12">
             <div className="absolute top-[5%] right-[0%] w-[75%] h-[80%] rounded-[2rem] overflow-hidden shadow-[0_20px_60px_rgba(4,120,87,0.15)] z-20 border-8 border-white/70 backdrop-blur-sm transform rotate-3 hover:rotate-0 transition-transform duration-500">
-               <img src={primaryImage.imageUrl} alt={primaryImage.title} className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
+               <img 
+                 src={primaryImage.imageUrl} 
+                 alt={primaryImage.title} 
+                 className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" 
+               />
+               {(primaryImage.title || primaryImage.subtitle) && (
+                 <div className="absolute top-8 left-8 bg-white/40 backdrop-blur-md px-6 py-4 rounded-3xl border border-white/50 shadow-xl max-w-[200px]">
+                    {primaryImage.subtitle && <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1">{primaryImage.subtitle}</p>}
+                    <p className="font-black text-gray-900 text-lg leading-tight">{primaryImage.title}</p>
+                 </div>
+               )}
             </div>
-            <div className="absolute bottom-[0%] left-[0%] w-[70%] h-[65%] rounded-[2rem] overflow-hidden shadow-[0_30px_70px_rgba(0,0,0,0.2)] z-30 border-8 border-white/90 backdrop-blur-md transform -rotate-6 hover:rotate-0 transition-transform duration-500 hover:z-40">
-               <img src={secondaryImage.imageUrl} alt={secondaryImage.title} className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
+            <Link 
+              to={secondaryImage.link || '#'} 
+              className={`absolute bottom-[0%] left-[0%] w-[70%] h-[65%] rounded-[2rem] overflow-hidden shadow-[0_30px_70px_rgba(0,0,0,0.2)] z-30 border-8 border-white/90 backdrop-blur-md transform -rotate-6 hover:rotate-0 transition-transform duration-500 hover:z-40 block ${!secondaryImage.link && 'cursor-default'}`}
+            >
+               <img 
+                 src={secondaryImage.imageUrl} 
+                 alt={secondaryImage.title} 
+                 className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" 
+               />
                <div className="absolute bottom-5 left-5 right-5 bg-white/80 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-white/60 transform translate-y-2 hover:translate-y-0 transition-transform">
                   <div className="flex justify-between items-center">
                     <div>
@@ -80,7 +107,7 @@ const Home = () => {
                     {secondaryImage.badgeText && <span className="bg-gradient-to-r from-emerald-500 to-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">{secondaryImage.badgeText}</span>}
                   </div>
                </div>
-            </div>
+            </Link>
           </div>
         </section>
 

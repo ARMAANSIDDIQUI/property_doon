@@ -1,9 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Outlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import { Toaster } from 'react-hot-toast';
+import ScrollToTop from './components/ScrollToTop';
+import ScrollToTopButton from './components/ScrollToTopButton';
 import Home from './pages/Home';
 import Properties from './pages/Properties';
 import PropertyDetail from './pages/PropertyDetail';
+import Selection from './pages/Selection';
 import Login from './pages/Login';
 import OwnerRegister from './pages/OwnerRegister';
 import AdminDashboard from './pages/AdminDashboard';
@@ -23,7 +28,10 @@ function App() {
   const { isAuthenticated } = useSelector(state => state.auth);
 
   return (
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
     <Router>
+      <ScrollToTop />
+      <Toaster position="top-center" reverseOrder={false} />
       <div className="min-h-screen flex flex-col bg-[#f5f7f9] text-text font-sans relative overflow-hidden">
         
         {/* Global 21st.dev style Animated Background Blobs */}
@@ -40,10 +48,9 @@ function App() {
             </Link>
             <nav className="hidden md:flex gap-8 items-center font-bold text-sm bg-gray-100/50 px-6 py-2 rounded-full border border-gray-200/50 backdrop-blur-sm">
               <Link to="/" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Home</Link>
-              <Link to="/properties" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Stays</Link>
-              <Link to="/about" className="text-gray-600 hover:text-primary transition-all hover:scale-105">About</Link>
-              <Link to="/contact" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Contact</Link>
-              {isAuthenticated && <Link to="/dashboard" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Dashboard</Link>}
+              <Link to="/properties" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Find Stays</Link>
+              <Link to="/selection" className="text-gray-600 hover:text-primary transition-all hover:scale-105">My Selection</Link>
+              {isAuthenticated && <Link to="/admin" className="text-gray-600 hover:text-primary transition-all hover:scale-105">Dashboard</Link>}
             </nav>
             <div className="flex gap-4 items-center">
               <Link to="/register-owner" className="hidden lg:inline-block text-sm font-bold text-gray-600 hover:text-primary transition-colors px-2">List Property</Link>
@@ -62,7 +69,8 @@ function App() {
             
             <Route element={<PageLayout />}>
               <Route path="/properties" element={<Properties />} />
-              <Route path="/property/:id" element={<PropertyDetail />} />
+              <Route path="/property/:slug" element={<PropertyDetail />} />
+              <Route path="/selection" element={<Selection />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register-owner" element={<OwnerRegister />} />
               <Route path="/admin" element={<AdminDashboard />} />
@@ -97,8 +105,10 @@ function App() {
             </div>
           </div>
         </footer>
+        <ScrollToTopButton />
       </div>
     </Router>
+    </GoogleOAuthProvider>
   );
 }
 

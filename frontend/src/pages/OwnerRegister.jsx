@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
+import toast from 'react-hot-toast';
 
 const OwnerRegister = () => {
   const [formData, setFormData] = useState({
@@ -18,8 +19,8 @@ const OwnerRegister = () => {
     const uploadedUrls = [];
     for (const file of files) {
       const data = new FormData();
-      data.append('media', file);
-      const res = await axios.post('http://localhost:5000/api/upload', data);
+      data.append('image', file);
+      const res = await api.post('/upload', data);
       uploadedUrls.push(res.data.url);
     }
     return uploadedUrls;
@@ -27,6 +28,7 @@ const OwnerRegister = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const loadingToast = toast.loading('Submitting your property application...');
     setUploading(true);
     try {
       let mediaUrls = [];
@@ -34,20 +36,21 @@ const OwnerRegister = () => {
         mediaUrls = await uploadFiles();
       }
 
-      await axios.post('http://localhost:5000/api/properties/submit', { 
+      await api.post('/properties/submit', { 
         ...formData, 
         media: mediaUrls 
       });
       
-      alert('Property details submitted successfully! Our team will contact you soon.');
+      toast.success('Property details submitted successfully! Our team will contact you soon.', { id: loadingToast });
       // Reset form
       setFormData({
         title: '', category: 'flat', rent: '', location_hidden: '', 
-        sharingType: 'single', furnishing: 'semi-furnished', description: ''
+        sharingType: 'single', furnishing: 'semi-furnished', description: '',
+        contactName: '', contactPhone: ''
       });
       setFiles([]);
     } catch (error) {
-      alert(error.response?.data?.message || 'Failed to submit property.');
+      toast.error(error.response?.data?.message || 'Failed to submit property.', { id: loadingToast });
     } finally {
       setUploading(false);
     }

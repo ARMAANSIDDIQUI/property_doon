@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const UserDashboard = () => {
   const { userInfo, isAuthenticated } = useSelector(state => state.auth);
@@ -17,19 +18,16 @@ const UserDashboard = () => {
 
     const fetchMyLeads = async () => {
       try {
-        const { data } = await axios.get('http://localhost:5000/api/leads/my-leads', {
-          headers: { Authorization: `Bearer ${userInfo?.token}` },
-          withCredentials: true
-        });
+        const { data } = await api.get('/leads/my-leads');
         setLeads(data);
       } catch (error) {
-        console.error(error);
+        toast.error("Failed to load your booking requests");
       } finally {
         setLoading(false);
       }
     };
     fetchMyLeads();
-  }, [isAuthenticated, navigate, userInfo]);
+  }, [isAuthenticated, navigate]);
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:py-10">

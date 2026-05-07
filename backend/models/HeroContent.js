@@ -6,6 +6,7 @@ const heroContentSchema = new mongoose.Schema({
     title: String,
     subtitle: String,
     badgeText: String,
+    link: String,
     isActive: { type: Boolean, default: true }
   }]
 }, { timestamps: true });

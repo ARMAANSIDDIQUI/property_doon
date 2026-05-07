@@ -1,13 +1,12 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import api from '../../utils/api';
 
 // Example Async Thunk for getting properties
 export const fetchProperties = createAsyncThunk(
   'properties/fetchProperties',
   async (filters, { rejectWithValue }) => {
     try {
-      // In production, build query string from filters
-      const response = await axios.get('http://localhost:5000/api/properties', { params: filters });
+      const response = await api.get('/properties', { params: filters });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);

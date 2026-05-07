@@ -1,10 +1,13 @@
 import Property from '../models/Property.js';
 import Lead from '../models/Lead.js';
+import { generateSlug } from '../utils/slugify.js';
 
 export const createProperty = async (req, res) => {
   try {
+    const slug = generateSlug(req.body.title);
     const property = new Property({
       ...req.body,
+      slug
     });
 
     const createdProperty = await property.save();
@@ -54,6 +57,9 @@ export const updatePropertyStatus = async (req, res) => {
     if (!property) return res.status(404).json({ message: 'Property not found' });
 
     property.status = req.body.status;
+    if (req.body.status === 'approved' && !property.slug) {
+      property.slug = generateSlug(property.title);
+    }
     await property.save();
 
     res.json(property);
