@@ -100,9 +100,25 @@ const PropertyDetail = () => {
             </div>
             
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-2">Upload Payment Proof (Image/PDF URL layout for now)</label>
-              <input type="text" className="input-field" placeholder="Paste Cloudinary / Image URL here" value={paymentProof} onChange={(e) => setPaymentProof(e.target.value)} />
-              {/* Note: File upload input will replace this simple text field, stitched with backend /api/upload */}
+              <label className="block text-sm font-medium mb-2">Upload Payment Proof (Screenshot of transaction)</label>
+              <input 
+                type="file" 
+                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-opacity-90" 
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    const data = new FormData();
+                    data.append('media', file);
+                    try {
+                      const res = await axios.post('http://localhost:5000/api/upload', data);
+                      setPaymentProof(res.data.url);
+                    } catch (err) {
+                      alert("Upload failed");
+                    }
+                  }
+                }} 
+              />
+              {paymentProof && <p className="text-xs text-emerald-600 mt-2 font-bold">Proof uploaded successfully!</p>}
             </div>
             
             <div className="flex gap-4">

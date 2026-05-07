@@ -1,27 +1,131 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useSelector } from 'react-redux';
 
 const AdminDashboard = () => {
+  const { userInfo } = useSelector(state => state.auth);
   const [activeTab, setActiveTab] = useState('leads');
   const [config, setConfig] = useState({ categories: [], sharingTypes: [], furnishings: [], colleges: [] });
+  const [heroConfig, setHeroConfig] = useState(null);
   const [showAddProperty, setShowAddProperty] = useState(false);
-  const [newProperty, setNewProperty] = useState({ college: '', distance: '' });
+  
+  const [leads, setLeads] = useState([]);
+  const [pendingProperties, setPendingProperties] = useState([]);
+  const [catalog, setCatalog] = useState([]);
+  const [editingProperty, setEditingProperty] = useState(null);
+  const [newProperty, setNewProperty] = useState({ 
+    title: '', rent: '', category: 'hostel', sharingType: 'single', 
+    furnishing: 'semi-furnished', college: '', distance: '' 
+  });
+
+  const axiosConfig = {
+    headers: { Authorization: `Bearer ${userInfo?.token}` },
+    withCredentials: true
+  };
 
   useEffect(() => {
-    // Fetch system configurations (categories, colleges, etc.)
+    // Fetch system configurations
     axios.get('http://localhost:5000/api/config')
       .then(res => setConfig(res.data))
       .catch(err => console.error(err));
+
+    // Fetch hero config
+    axios.get('http://localhost:5000/api/hero')
+      .then(res => setHeroConfig(res.data))
+      .catch(err => console.error(err));
+
+    fetchDashboardData();
   }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      const [leadsRes, pendingRes, catalogRes] = await Promise.all([
+        axios.get('http://localhost:5000/api/admin/leads', axiosConfig),
+        axios.get('http://localhost:5000/api/admin/properties/pending', axiosConfig),
+        axios.get('http://localhost:5000/api/properties', axiosConfig)
+      ]);
+      setLeads(leadsRes.data);
+      setPendingProperties(pendingRes.data);
+      setCatalog(catalogRes.data.properties);
+    } catch (error) {
+      console.error("Failed to fetch dashboard data", error);
+    }
+  };
+
+  const updateLeadStatus = async (id, status) => {
+    try {
+      await axios.patch(`http://localhost:5000/api/admin/lead/${id}/status`, { status }, axiosConfig);
+      alert(`Lead ${status}`);
+      fetchDashboardData();
+    } catch (error) {
+      alert("Failed to update lead status");
+    }
+  };
+
+  const updatePropertyStatus = async (id, status) => {
+    try {
+      await axios.patch(`http://localhost:5000/api/admin/property/${id}/status`, { status }, axiosConfig);
+      alert(`Property ${status}`);
+      fetchDashboardData();
+    } catch (error) {
+      alert("Failed to update property status");
+    }
+  };
+
+  const handleUpdateProperty = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:5000/api/admin/property/${editingProperty._id}`, editingProperty, axiosConfig);
+      alert("Property updated!");
+      setEditingProperty(null);
+      fetchDashboardData();
+    } catch (error) {
+      alert("Failed to update property");
+    }
+  };
+
+  const handleCreateProperty = async (e) => {
+    e.preventDefault();
+    try {
+      const propertyData = {
+        ...newProperty,
+        collegeDistances: newProperty.college ? [{ college: newProperty.college, distance: Number(newProperty.distance) }] : []
+      };
+      await axios.post('http://localhost:5000/api/admin/property', propertyData, axiosConfig);
+      alert("Property published successfully!");
+      setShowAddProperty(false);
+      fetchDashboardData();
+    } catch (error) {
+      alert("Failed to publish property");
+    }
+  };
+
+  const handleHeroUpdate = (index, field, value) => {
+    const updatedImages = [...heroConfig.images];
+    if (!updatedImages[index]) updatedImages[index] = {};
+    updatedImages[index][field] = value;
+    setHeroConfig({ ...heroConfig, images: updatedImages });
+  };
+
+  const saveHeroConfig = async () => {
+    try {
+      await axios.put('http://localhost:5000/api/hero', { images: heroConfig.images }, axiosConfig);
+      alert('Hero config updated successfully!');
+    } catch (error) {
+      console.error(error);
+      alert('Failed to update hero config');
+    }
+  };
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Admin Control Center</h1>
       
       <div className="flex gap-4 mb-8 overflow-x-auto pb-2 border-b border-gray-100">
-        <button onClick={() => setActiveTab('leads')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'leads' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Pending Leads</button>
-        <button onClick={() => setActiveTab('owners')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'owners' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Owner Requests</button>
-        <button onClick={() => setActiveTab('properties')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'properties' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Manage Catalog</button>
+        <button onClick={() => setActiveTab('leads')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'leads' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Pending Leads ({leads.length})</button>
+        <button onClick={() => setActiveTab('owners')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'owners' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Owner Requests ({pendingProperties.length})</button>
+        <button onClick={() => setActiveTab('properties')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'properties' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Manage Catalog ({catalog.length})</button>
+        <button onClick={() => setActiveTab('hero')} className={`whitespace-nowrap px-6 py-2 rounded-xl transition-all font-semibold ${activeTab === 'hero' ? 'bg-primary text-white shadow-lg shadow-emerald-500/30' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Hero Images</button>
       </div>
 
       {activeTab === 'leads' && (
@@ -39,16 +143,32 @@ const AdminDashboard = () => {
                  </tr>
                </thead>
                <tbody>
-                 <tr className="border-t border-gray-100">
-                   <td className="p-4 font-medium text-gray-900">Rahul Sharma</td>
-                   <td className="p-4 font-bold text-primary">Sunrise Hostel</td>
-                   <td className="p-4"><a href="#" className="font-semibold text-emerald-600 hover:underline">View Receipt PDF</a></td>
-                   <td className="p-4"><span className="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">Pending</span></td>
-                   <td className="p-4 flex gap-2">
-                     <button className="bg-primary hover:bg-opacity-90 transition text-white px-4 py-1.5 rounded-lg text-sm font-bold shadow-md shadow-emerald-500/20">Approve</button>
-                     <button className="bg-red-50 text-red-500 hover:bg-red-100 transition px-4 py-1.5 rounded-lg text-sm font-bold">Reject</button>
-                   </td>
-                 </tr>
+                 {leads.map(lead => (
+                   <tr key={lead._id} className="border-t border-gray-100">
+                     <td className="p-4">
+                        <p className="font-medium text-gray-900">{lead.userId?.name}</p>
+                        <p className="text-xs text-gray-500">{lead.userId?.phone}</p>
+                     </td>
+                     <td className="p-4 font-bold text-primary">{lead.propertyId?.title}</td>
+                     <td className="p-4">
+                        <a href={lead.paymentProof} target="_blank" rel="noreferrer" className="font-semibold text-emerald-600 hover:underline">View Receipt</a>
+                     </td>
+                     <td className="p-4">
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${lead.status === 'verified' ? 'bg-emerald-100 text-emerald-600' : 'bg-orange-100 text-orange-600'}`}>
+                          {lead.status}
+                        </span>
+                     </td>
+                     <td className="p-4 flex gap-2">
+                       {lead.status === 'pending' && (
+                         <>
+                           <button onClick={() => updateLeadStatus(lead._id, 'verified')} className="bg-primary hover:bg-opacity-90 transition text-white px-4 py-1.5 rounded-lg text-sm font-bold">Verify</button>
+                           <button onClick={() => updateLeadStatus(lead._id, 'rejected')} className="bg-red-50 text-red-500 hover:bg-red-100 transition px-4 py-1.5 rounded-lg text-sm font-bold">Reject</button>
+                         </>
+                       )}
+                     </td>
+                   </tr>
+                 ))}
+                 {leads.length === 0 && <tr><td colSpan="5" className="p-10 text-center text-gray-400 font-bold">No leads found</td></tr>}
                </tbody>
             </table>
           </div>
@@ -57,18 +177,53 @@ const AdminDashboard = () => {
 
       {activeTab === 'owners' && (
         <div className="glass-card p-6">
-           <h2 className="text-xl font-bold mb-2">Property Submissions (Hidden)</h2>
-           <p className="text-gray-500 mb-6">Properties directly submitted by owners. Contact them, negotiate, and assign proximity logic (colleges & distance) before making it public.</p>
+           <h2 className="text-xl font-bold mb-2">Property Submissions</h2>
+           <p className="text-gray-500 mb-6">Review owner submissions, contact them, and enrich data before approving.</p>
            
-           <div className="p-5 border border-gray-100 bg-white rounded-2xl shadow-sm hover:shadow-md transition">
-             <div className="flex justify-between items-start mb-4">
-               <div>
-                 <h3 className="font-bold text-xl text-gray-900">Bhavani PG for Girls</h3>
-                 <p className="text-sm font-medium text-gray-400 mt-1">Hidden Address: Phase 2, Bidholi, Dehradun</p>
+           <div className="flex flex-col gap-6">
+             {pendingProperties.map(prop => (
+               <div key={prop._id} className="p-6 border border-gray-100 bg-white rounded-3xl shadow-sm hover:shadow-md transition">
+                 <div className="flex justify-between items-start mb-4">
+                   <div>
+                     <h3 className="font-bold text-2xl text-gray-900">{prop.title}</h3>
+                     <p className="text-sm font-medium text-primary mt-1">Contact: {prop.contactName} ({prop.contactPhone})</p>
+                     <p className="text-sm text-gray-500 mt-1">Address: {prop.location_hidden}</p>
+                   </div>
+                   <div className="text-right">
+                      <span className="bg-emerald-50 text-emerald-600 font-black px-4 py-1.5 rounded-xl block mb-2 text-lg">₹{prop.rent}</span>
+                      <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{prop.category} • {prop.sharingType}</span>
+                   </div>
+                 </div>
+
+                 {editingProperty?._id === prop._id ? (
+                    <div className="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-300 mt-4">
+                        <h4 className="font-bold mb-4">Enrich Data (Add College Proximity)</h4>
+                        <div className="flex gap-4 items-end mb-4">
+                            <label className="flex-1">
+                                <span className="text-xs font-bold text-gray-500 mb-2 block">College</span>
+                                <select className="input-field w-full" value={editingProperty.college || ''} onChange={(e) => setEditingProperty({...editingProperty, college: e.target.value})}>
+                                    <option value="">-- Select --</option>
+                                    {config.colleges?.map((c, i) => <option key={i} value={c}>{c}</option>)}
+                                </select>
+                            </label>
+                            <label className="w-32">
+                                <span className="text-xs font-bold text-gray-500 mb-2 block">Dist (km)</span>
+                                <input type="number" step="0.1" className="input-field w-full" value={editingProperty.distance || ''} onChange={(e) => setEditingProperty({...editingProperty, distance: e.target.value})} />
+                            </label>
+                            <button onClick={handleUpdateProperty} className="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Save Changes</button>
+                            <button onClick={() => setEditingProperty(null)} className="text-gray-400 font-bold px-4">Cancel</button>
+                        </div>
+                    </div>
+                 ) : (
+                    <div className="flex gap-3 mt-6">
+                      <button onClick={() => updatePropertyStatus(prop._id, 'approved')} className="bg-primary text-white px-8 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all">Approve Listing</button>
+                      <button onClick={() => setEditingProperty(prop)} className="bg-white border border-gray-200 text-gray-700 px-8 py-3 rounded-2xl font-bold text-sm hover:bg-gray-50 transition-all">Enrich / Edit</button>
+                      <button onClick={() => updatePropertyStatus(prop._id, 'rejected')} className="bg-red-50 text-red-500 px-8 py-3 rounded-2xl font-bold text-sm hover:bg-red-100 transition-all ml-auto">Reject</button>
+                    </div>
+                 )}
                </div>
-               <span className="bg-primary/10 text-primary font-bold px-3 py-1 rounded-lg">₹8,000 /mo</span>
-             </div>
-             <button onClick={() => {setActiveTab('properties'); setShowAddProperty(true);}} className="btn-secondary text-sm">Review & Convert to Listing</button>
+             ))}
+             {pendingProperties.length === 0 && <p className="p-10 text-center text-gray-400 font-bold bg-gray-50 rounded-2xl">No pending owner requests</p>}
            </div>
         </div>
       )}
@@ -76,23 +231,23 @@ const AdminDashboard = () => {
       {activeTab === 'properties' && (
         <div className="glass-card p-6">
            <div className="flex justify-between items-center mb-6">
-             <h2 className="text-xl font-bold">Live Properties Hub</h2>
+             <h2 className="text-xl font-bold">Live Properties Hub ({catalog.length})</h2>
              <button onClick={() => setShowAddProperty(!showAddProperty)} className="btn-primary py-2 px-5 text-sm">
                {showAddProperty ? 'Cancel' : '+ Add New Property'}
              </button>
            </div>
            
            {showAddProperty && (
-             <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 mb-8 max-w-3xl">
-               <h3 className="text-lg font-bold mb-6 text-gray-800">Add / Review Listing Data</h3>
+             <form onSubmit={handleCreateProperty} className="bg-gray-50 rounded-2xl p-6 border border-gray-100 mb-8 max-w-3xl">
+               <h3 className="text-lg font-bold mb-6 text-gray-800">Publish New Listing</h3>
                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                  <label className="block">
                    <span className="text-sm font-bold text-gray-600 mb-2 block">Property Name</span>
-                   <input type="text" className="input-field w-full" placeholder="e.g. Sunrise Hostel" />
+                   <input type="text" className="input-field w-full" required value={newProperty.title} onChange={(e) => setNewProperty({...newProperty, title: e.target.value})} />
                  </label>
                  <label className="block">
-                   <span className="text-sm font-bold text-gray-600 mb-2 block">Expected Rent</span>
-                   <input type="number" className="input-field w-full" placeholder="e.g. 5000" />
+                   <span className="text-sm font-bold text-gray-600 mb-2 block">Rent Amount</span>
+                   <input type="number" className="input-field w-full" required value={newProperty.rent} onChange={(e) => setNewProperty({...newProperty, rent: e.target.value})} />
                  </label>
                </div>
                
@@ -100,40 +255,61 @@ const AdminDashboard = () => {
                  <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4 border-b pb-2">College Proximity Assignment</h4>
                  <div className="flex flex-col md:flex-row gap-4 items-end">
                    <label className="flex-1">
-                     <span className="text-xs font-bold text-gray-500 mb-2 block">Select Dynamically Mapped College</span>
-                     <select 
-                        className="input-field w-full"
-                        value={newProperty.college}
-                        onChange={(e) => setNewProperty({...newProperty, college: e.target.value})}
-                     >
+                     <span className="text-xs font-bold text-gray-500 mb-2 block">Select College</span>
+                     <select className="input-field w-full" value={newProperty.college} onChange={(e) => setNewProperty({...newProperty, college: e.target.value})}>
                        <option value="">-- Choose College --</option>
                        {config.colleges?.map((c, i) => <option key={i} value={c}>{c}</option>)}
                      </select>
                    </label>
                    <label className="w-full md:w-32">
                      <span className="text-xs font-bold text-gray-500 mb-2 block">Distance (Km)</span>
-                     <input 
-                        type="number" 
-                        step="0.1"
-                        className="input-field w-full" 
-                        placeholder="e.g. 1.2"
-                        value={newProperty.distance}
-                        onChange={(e) => setNewProperty({...newProperty, distance: e.target.value})}
-                     />
+                     <input type="number" step="0.1" className="input-field w-full" value={newProperty.distance} onChange={(e) => setNewProperty({...newProperty, distance: e.target.value})} />
                    </label>
-                   <button className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 font-bold px-5 py-3 rounded-xl transition">
-                     Add Tag
-                   </button>
                  </div>
                </div>
                
-               <button className="btn-primary w-full mt-6 py-4 text-lg">Publish Listing to App</button>
-             </div>
+               <button type="submit" className="btn-primary w-full mt-6 py-4 text-lg">Publish Listing to App</button>
+             </form>
            )}
 
            {!showAddProperty && (
-             <p className="text-gray-500">Your live properties will appear here. Admins can edit details and assign proximities at any time.</p>
+             <div className="grid grid-cols-1 gap-4">
+               {catalog.map(prop => (
+                 <div key={prop._id} className="flex justify-between items-center p-4 bg-white border border-gray-100 rounded-xl">
+                   <div>
+                     <p className="font-bold">{prop.title}</p>
+                     <p className="text-xs text-gray-500">{prop.category} • {prop.sharingType}</p>
+                   </div>
+                   <p className="font-bold text-primary">₹{prop.rent}</p>
+                 </div>
+               ))}
+             </div>
            )}
+        </div>
+      )}
+
+      {activeTab === 'hero' && heroConfig && (
+        <div className="glass-card p-6">
+          <div className="flex justify-between items-center mb-6">
+             <h2 className="text-xl font-bold">Manage Dynamic Hero Images</h2>
+             <button onClick={saveHeroConfig} className="btn-primary py-2 px-5 text-sm">Save Changes</button>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {heroConfig.images.map((img, i) => (
+              <div key={i} className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
+                <h3 className="font-bold text-gray-900 mb-4">{i === 0 ? 'Primary Image' : 'Secondary Image'}</h3>
+                <label className="block mb-3">
+                  <span className="text-xs font-bold text-gray-500 mb-1 block">Image URL</span>
+                  <input type="text" className="input-field w-full text-sm" value={img.imageUrl || ''} onChange={(e) => handleHeroUpdate(i, 'imageUrl', e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-bold text-gray-500 mb-1 block">Main Title</span>
+                  <input type="text" className="input-field w-full text-sm" value={img.title || ''} onChange={(e) => handleHeroUpdate(i, 'title', e.target.value)} />
+                </label>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

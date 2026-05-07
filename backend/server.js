@@ -10,6 +10,7 @@ import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
 import contactRoutes from './routes/contact.js';
 import configRoutes from './routes/systemConfig.js';
+import heroContentRoutes from './routes/heroContent.js';
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ const app = express();
 app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+app.use('/uploads', express.static('public/uploads'));
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -28,6 +30,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/config', configRoutes);
+app.use('/api/hero', heroContentRoutes);
 
 app.get('/*', (req, res) => {
     res.send('API is running');

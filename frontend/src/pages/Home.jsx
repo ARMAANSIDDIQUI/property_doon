@@ -7,67 +7,77 @@ import PropertyCard from '../components/PropertyCard';
 const Home = () => {
   const navigate = useNavigate();
   const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [heroConfig, setHeroConfig] = useState(null);
 
   useEffect(() => {
     // Fetch a few default properties for the carousel
     axios.get('http://localhost:5000/api/properties?limit=6')
       .then(res => setFeaturedProperties(res.data.properties || []))
       .catch(err => console.error(err));
+
+    // Fetch dynamic hero images
+    axios.get('http://localhost:5000/api/hero')
+      .then(res => setHeroConfig(res.data))
+      .catch(err => console.error('Error fetching hero content:', err));
   }, []);
 
   const handlePropertyClick = (id) => {
     navigate(`/property/${id}`);
   };
 
+  // Safe fallback
+  const primaryImage = heroConfig?.images?.[0] || { imageUrl: '/images/modern_hostel_room.png', title: 'Modern Room' };
+  const secondaryImage = heroConfig?.images?.[1] || { imageUrl: '/images/premium_student_villa.png', title: 'Graphic Era Region', subtitle: 'Premium Collection', badgeText: 'Available' };
+
   return (
     <div className="relative flex flex-col justify-center">
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-24 lg:pt-32 pb-32">
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pb-32">
         
         {/* Editorial Glassmorphic Hero */}
-        <section className="flex flex-col lg:flex-row items-center gap-16">
-          <div className="flex-1 space-y-8">
-            <div className="inline-block px-5 py-2 rounded-full bg-white/60 backdrop-blur-xl border border-white shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
-              <span className="text-sm font-bold tracking-widest uppercase text-primary flex items-center gap-2">
-                <HiOutlineSparkles className="w-5 h-5 text-emerald-500" /> Redefining Student Living
+        <section className="flex flex-col lg:flex-row items-center gap-16 min-h-[100svh] pt-24 pb-12">
+          <div className="flex-1 space-y-6">
+            <div className="inline-block px-4 py-1.5 rounded-full bg-white/60 backdrop-blur-xl border border-white shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+              <span className="text-xs font-bold tracking-widest uppercase text-primary flex items-center gap-2">
+                <HiOutlineSparkles className="w-4 h-4 text-emerald-500" /> Redefining Student Living
               </span>
             </div>
             
-            <h1 className="text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-gray-900 leading-[1.05]">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900 leading-[1.1]">
               The Modern <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-500">Scholar</span> <br />
               Sanctuary
             </h1>
             
-            <p className="text-xl md:text-2xl text-gray-600 max-w-2xl font-light leading-relaxed">
+            <p className="text-lg text-gray-600 max-w-xl font-light leading-relaxed">
               We've entirely rebuilt the Dehradun property discovery experience. Fluid, honest, and expertly curated by our local team.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-5 pt-6">
-              <Link to="/properties" className="group relative overflow-hidden rounded-2xl bg-gradient-to-tr from-primary to-emerald-600 px-8 py-5 text-white shadow-[0_12px_40px_rgba(4,120,87,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(4,120,87,0.4)]">
-                <span className="relative z-10 font-bold text-lg tracking-wide">Enter the Sanctuary</span>
+            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+              <Link to="/properties" className="group relative overflow-hidden rounded-xl bg-gradient-to-tr from-primary to-emerald-600 px-6 py-3.5 text-white shadow-[0_8px_30px_rgba(4,120,87,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_15px_40px_rgba(4,120,87,0.4)]">
+                <span className="relative z-10 font-bold text-base tracking-wide">Enter the Sanctuary</span>
                 <div className="absolute inset-0 h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
               </Link>
               
-              <Link to="/contact" className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/50 px-8 py-5 text-gray-800 shadow-[0_8px_30px_rgba(0,0,0,0.04)] font-bold text-lg transition-all hover:bg-white hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)]">
+              <Link to="/contact" className="rounded-xl bg-white/60 backdrop-blur-xl border border-white/50 px-6 py-3.5 text-gray-800 shadow-[0_4px_20px_rgba(0,0,0,0.04)] font-bold text-base transition-all hover:bg-white hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
                 Talk to a Curator
               </Link>
             </div>
           </div>
 
           {/* Asymmetrical Floating Image Composition */}
-          <div className="flex-1 relative w-full aspect-square max-w-2xl mt-12 lg:mt-0">
+          <div className="flex-1 relative w-full aspect-square max-w-xl mt-12 lg:mt-0 xl:-mr-12">
             <div className="absolute top-[5%] right-[0%] w-[75%] h-[80%] rounded-[2rem] overflow-hidden shadow-[0_20px_60px_rgba(4,120,87,0.15)] z-20 border-8 border-white/70 backdrop-blur-sm transform rotate-3 hover:rotate-0 transition-transform duration-500">
-               <img src="/images/modern_hostel_room.png" alt="Modern Room" className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
+               <img src={primaryImage.imageUrl} alt={primaryImage.title} className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
             </div>
             <div className="absolute bottom-[0%] left-[0%] w-[70%] h-[65%] rounded-[2rem] overflow-hidden shadow-[0_30px_70px_rgba(0,0,0,0.2)] z-30 border-8 border-white/90 backdrop-blur-md transform -rotate-6 hover:rotate-0 transition-transform duration-500 hover:z-40">
-               <img src="/images/premium_student_villa.png" alt="Premium Villa" className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
+               <img src={secondaryImage.imageUrl} alt={secondaryImage.title} className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700" />
                <div className="absolute bottom-5 left-5 right-5 bg-white/80 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-white/60 transform translate-y-2 hover:translate-y-0 transition-transform">
                   <div className="flex justify-between items-center">
                     <div>
-                      <p className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Premium Collection</p>
-                      <p className="font-bold text-gray-900 text-lg">Graphic Era Region</p>
+                      {secondaryImage.subtitle && <p className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">{secondaryImage.subtitle}</p>}
+                      <p className="font-bold text-gray-900 text-base">{secondaryImage.title}</p>
                     </div>
-                    <span className="bg-gradient-to-r from-emerald-500 to-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">Available</span>
+                    {secondaryImage.badgeText && <span className="bg-gradient-to-r from-emerald-500 to-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">{secondaryImage.badgeText}</span>}
                   </div>
                </div>
             </div>

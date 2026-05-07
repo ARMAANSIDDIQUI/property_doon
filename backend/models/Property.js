@@ -17,6 +17,8 @@ const propertySchema = new mongoose.Schema({
   availability: { type: Boolean, default: true },
   isDeleted: { type: Boolean, default: false }, // Soft delete
   ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  contactName: { type: String },
+  contactPhone: { type: String },
   status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved' },
   isPromoted: { type: Boolean, default: false } // For advertisement/featured listings
 }, { timestamps: true });

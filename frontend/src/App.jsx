@@ -33,9 +33,9 @@ function App() {
 
         {/* 21st.dev Style Floating Glassmorphic Navbar */}
         <div className="fixed top-4 left-0 right-0 z-[100] px-4 pointer-events-none flex justify-center">
-          <header className="pointer-events-auto w-full max-w-6xl px-6 py-4 bg-white/60 backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white/80 rounded-3xl flex items-center justify-between transition-all duration-300 hover:bg-white/70">
-            <Link to="/" className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-500 tracking-tight flex items-center gap-2">
-               <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-emerald-400 shadow-md"></div>
+          <header className="pointer-events-auto w-full max-w-6xl px-6 py-2.5 bg-white/60 backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white/80 rounded-full flex items-center justify-between transition-all duration-300 hover:bg-white/70">
+            <Link to="/" className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-500 tracking-tight flex items-center gap-2">
+               <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-gradient-to-tr from-primary to-emerald-400 shadow-md"></div>
                StudentStays.
             </Link>
             <nav className="hidden md:flex gap-8 items-center font-bold text-sm bg-gray-100/50 px-6 py-2 rounded-full border border-gray-200/50 backdrop-blur-sm">

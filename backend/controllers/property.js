@@ -60,3 +60,20 @@ export const getPropertyById = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+export const createPropertyPublic = async (req, res) => {
+  try {
+    const property = new Property({
+      ...req.body,
+      status: 'pending', // Always pending for public submissions
+      isPromoted: false,
+      availability: true,
+      isDeleted: false
+    });
+
+    const createdProperty = await property.save();
+    res.status(201).json(createdProperty);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
